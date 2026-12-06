@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { api, confirmAsync, dayLabel, haptic, money, notify, readReceipt, relDay, timeRange, useApi, useBusy } from "../api";
 import { Empty, ErrorBox, Icon, Loading } from "../ui";
 
@@ -145,7 +145,7 @@ function Payment({ e, onDone }: { e: any; onDone: () => void }) {
   const { busy, run } = useBusy();
   const p = e.my_payment;
 
-  const pick = (ev: React.ChangeEvent<HTMLInputElement>) => {
+  const pick = (ev: ChangeEvent<HTMLInputElement>) => {
     const file = ev.target.files?.[0];
     ev.target.value = "";
     if (!file) return;
