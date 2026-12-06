@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, confirmAsync, dayLabel, haptic, money, notify, relDay, timeRange, useApi, useBusy } from "../api";
+import { api, confirmAsync, dayLabel, haptic, money, notify, readReceipt, relDay, timeRange, useApi, useBusy } from "../api";
 import { Empty, ErrorBox, Icon, Loading } from "../ui";
 
 export default function Events() {
@@ -120,6 +120,7 @@ function EventStop({ e, past, first, onChange }: { e: any; past: boolean; first:
             {full ? "Встать в очередь" : "Записаться"}
           </button>
         )}
+        {!past && e.my_status === "registered" && e.price > 0 && <Payment e={e} onDone={onChange} />}
         {!past && e.my_status === "registered" && (
           <div className="stack">
             <p className="status ok"><Icon name="check" size={18} strokeWidth={2.4} />Вы записаны</p>
@@ -136,6 +137,63 @@ function EventStop({ e, past, first, onChange }: { e: any; past: boolean; first:
         {past && e.my_status === "registered" && <Feedback e={e} onDone={onChange} />}
       </article>
     </li>
+  );
+}
+
+/** Платное мероприятие: реквизиты, загрузка квитанции и статус проверки. */
+function Payment({ e, onDone }: { e: any; onDone: () => void }) {
+  const { busy, run } = useBusy();
+  const p = e.my_payment;
+
+  const pick = (ev: React.ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
+    ev.target.value = "";
+    if (!file) return;
+    run(async () => {
+      const data = await readReceipt(file);
+      await api("payment-submit", { event_id: e.id, data });
+      haptic("success");
+      onDone();
+    });
+  };
+
+  const upload = (label: string, ghost = false) => (
+    <label className={`btn block file ${ghost ? "ghost" : ""}`} aria-disabled={busy}>
+      {busy ? "Загружаем…" : label}
+      <input type="file" accept="image/*,application/pdf" disabled={busy} onChange={pick} aria-label={label} />
+    </label>
+  );
+
+  return (
+    <section className="pay" aria-label="Оплата">
+      {p?.status === "approved" ? (
+        <p className="status ok"><Icon name="check" size={18} strokeWidth={2.4} />Оплата подтверждена</p>
+      ) : (
+        <>
+          <h4>Оплата: {money(e.price)}</h4>
+          {e.pay_info && <p className="pre small">{e.pay_info}</p>}
+          {!e.pay_info && <p className="small muted">Реквизиты уточните у менторов клуба.</p>}
+          {p?.status === "pending" && (
+            <>
+              <p className="status warn"><Icon name="clock" size={18} />Квитанция на проверке</p>
+              {upload("Заменить квитанцию", true)}
+            </>
+          )}
+          {p?.status === "rejected" && (
+            <>
+              <p className="status bad">Квитанция не принята{p.reject_reason ? `: ${p.reject_reason}` : ""}</p>
+              {upload("Загрузить новую квитанцию")}
+            </>
+          )}
+          {!p && (
+            <>
+              <p className="small muted">После перевода загрузите фото или PDF квитанции. Президент проверит её и подтвердит оплату.</p>
+              {upload("Загрузить квитанцию")}
+            </>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 

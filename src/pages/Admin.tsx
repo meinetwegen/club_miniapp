@@ -49,7 +49,7 @@ export function NewsAdmin() {
 
 // ---------- мероприятия: создание, правка, удаление ----------
 const emptyEvent = {
-  title: "", description: "", starts_at: "", duration_min: "120", location: "", capacity: "", price: "", mentor_id: "",
+  title: "", description: "", starts_at: "", duration_min: "120", location: "", capacity: "", price: "", pay_info: "", mentor_id: "",
 };
 
 export function EventsAdmin() {
@@ -107,6 +107,7 @@ function EventForm({ mentors, initial, onDone }: { mentors: any[]; initial?: any
           location: initial.location ?? "",
           capacity: initial.capacity != null ? String(initial.capacity) : "",
           price: initial.price != null ? String(initial.price) : "",
+          pay_info: initial.pay_info ?? "",
           mentor_id: initial.mentor_id ?? "",
         }
       : emptyEvent,
@@ -131,6 +132,15 @@ function EventForm({ mentors, initial, onDone }: { mentors: any[]; initial?: any
       <input placeholder="Место" value={f.location} onChange={set("location")} />
       <input type="number" min="1" placeholder="Лимит мест (пусто — без лимита)" value={f.capacity} onChange={set("capacity")} />
       <input type="number" min="0" placeholder="Цена, ₸ (пусто — бесплатно)" value={f.price} onChange={set("price")} />
+      {Number(f.price) > 0 && (
+        <textarea
+          placeholder="Как оплатить: номер Kaspi, ФИО получателя, комментарий к переводу"
+          rows={3}
+          maxLength={500}
+          value={f.pay_info}
+          onChange={set("pay_info")}
+        />
+      )}
       <label className="small muted">Ментор</label>
       <select value={f.mentor_id} onChange={set("mentor_id")}>
         <option value="">— не назначен —</option>
@@ -163,6 +173,10 @@ export function PeopleAdmin() {
 
   return (
     <>
+      <button className="btn ghost block" style={{ marginBottom: 12 }} disabled={busy} onClick={() => run(async () => {
+        await api("export-members");
+        notify("Файл отправлен вам в чат с ботом.");
+      })}>Выгрузить участников (CSV)</button>
       <input className="search" placeholder="Поиск по имени или @нику" value={q} onChange={(e) => setQ(e.target.value)} />
       <p className="small muted">Всего участников: {data.length}. Человек появляется в списке после первого входа в приложение.</p>
       {list.map((u) => (

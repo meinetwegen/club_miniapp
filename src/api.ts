@@ -149,3 +149,40 @@ export const ROLE_LABEL: Record<string, string> = {
   mentor: "Ментор",
   president: "Президент клуба",
 };
+
+// ---------- файлы ----------
+const toBase64 = (b: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
+    r.onerror = () => reject(new Error("Не удалось прочитать файл"));
+    r.readAsDataURL(b);
+  });
+
+/** Квитанция: фото уменьшаем до 1600 px (JPEG), PDF отдаём как есть. Возвращает base64 без префикса. */
+export async function readReceipt(file: File): Promise<string> {
+  if (file.type === "application/pdf") {
+    if (file.size > 3 * 1024 * 1024) throw new Error("PDF больше 3 МБ. Сделайте скриншот квитанции.");
+    return toBase64(file);
+  }
+  if (!file.type.startsWith("image/")) throw new Error("Подойдёт фото или PDF");
+  const bmp = await createImageBitmap(file).catch(() => null);
+  if (!bmp) return toBase64(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * k);
+  canvas.height = Math.round(bmp.height * k);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.82));
+  if (!blob) throw new Error("Не удалось обработать фото");
+  return toBase64(blob);
+}
+
+export const PAY_STATUS: Record<string, string> = {
+  pending: "На проверке",
+  approved: "Оплачено",
+  rejected: "Не принята",
+};

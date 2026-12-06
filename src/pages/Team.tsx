@@ -1,31 +1,45 @@
-import { useState } from "react";
-import { api, confirmAsync, fmtDate, notify, plural, useApi, useBusy } from "../api";
+import { useEffect, useState } from "react";
+import { api, confirmAsync, fmtDate, notify, PAY_STATUS, plural, useApi, useBusy } from "../api";
 import { EventsAdmin, MaterialsAdmin, NewsAdmin, PeopleAdmin } from "./Admin";
+import Meetings from "./Meetings";
+import { BroadcastAdmin, PaymentsAdmin, RequestsAdmin } from "./BossPanels";
 
-type Sub = "events" | "stock" | "news" | "manage" | "people" | "materials";
+type Sub = "events" | "meetings" | "stock" | "requests" | "payments" | "broadcast" | "news" | "manage" | "people" | "materials";
 
 export default function Team({ role }: { role: "mentor" | "president" }) {
   const boss = role === "president";
   const [sub, setSub] = useState<Sub>("events");
+  const [counts, setCounts] = useState({ requests: 0, payments: 0 });
+  const loadCounts = () => { if (boss) api("pending-counts").then(setCounts).catch(() => {}); };
+  useEffect(loadCounts, [boss, sub]);
 
   const subs: [Sub, string][] = [
     ["events", boss ? "Все события" : "Мои события"],
+    ["meetings", "Собрания"],
+    ...(boss ? ([["requests", "Заявки"], ["payments", "Оплаты"]] as [Sub, string][]) : []),
     ["stock", "Склад"],
     ...(boss
-      ? ([["manage", "Создать/править"], ["news", "Новости"], ["people", "Люди"], ["materials", "Материалы"]] as [Sub, string][])
+      ? ([["broadcast", "Рассылка"], ["manage", "Создать/править"], ["news", "Новости"], ["people", "Люди"], ["materials", "Материалы"]] as [Sub, string][])
       : []),
   ];
+  const badge = (id: Sub) => (id === "requests" ? counts.requests : id === "payments" ? counts.payments : 0);
 
   return (
     <>
       <h1>{boss ? "Управление клубом" : "Кабинет ментора"}</h1>
       <div className="chips">
         {subs.map(([id, label]) => (
-          <button key={id} className={sub === id ? "on" : ""} onClick={() => setSub(id)}>{label}</button>
+          <button key={id} className={sub === id ? "on" : ""} onClick={() => setSub(id)}>
+            {label}{badge(id) > 0 && <span className="pill" aria-label={`, новых: ${badge(id)}`}>{badge(id)}</span>}
+          </button>
         ))}
       </div>
       {sub === "events" && <MyEvents />}
+      {sub === "meetings" && <Meetings boss={boss} />}
+      {sub === "requests" && boss && <RequestsAdmin onChange={loadCounts} />}
+      {sub === "payments" && boss && <PaymentsAdmin onChange={loadCounts} />}
       {sub === "stock" && <Inventory boss={boss} />}
+      {sub === "broadcast" && boss && <BroadcastAdmin />}
       {sub === "manage" && boss && <EventsAdmin />}
       {sub === "news" && boss && <NewsAdmin />}
       {sub === "people" && boss && <PeopleAdmin />}
@@ -57,6 +71,13 @@ function TeamEvent({ e, reload }: { e: any; reload: () => void }) {
     });
 
   const name = (r: any) => `${r.user?.first_name ?? "—"}${r.user?.username ? " (@" + r.user.username + ")" : ""}`;
+  const paid = e.price > 0;
+  const { busy: exporting, run: runExport } = useBusy();
+  const exportCsv = () =>
+    runExport(async () => {
+      await api("export-event", { event_id: e.id });
+      notify("Файл отправлен вам в чат с ботом.");
+    });
 
   return (
     <article className="card">
@@ -79,6 +100,7 @@ function TeamEvent({ e, reload }: { e: any; reload: () => void }) {
             <label className="check" key={r.id}>
               <input type="checkbox" checked={r.attended} onChange={(ev) => mark(r, ev.target.checked)} />
               <span>{name(r)}</span>
+              {paid && <span className={`chip ${r.payment === "approved" ? "ok" : r.payment === "rejected" ? "bad" : "warn"}`}>{r.payment ? PAY_STATUS[r.payment] : "Не оплачено"}</span>}
             </label>
           ))}
           {wait.length > 0 && (
@@ -89,6 +111,7 @@ function TeamEvent({ e, reload }: { e: any; reload: () => void }) {
               ))}
             </>
           )}
+          <button className="btn ghost" disabled={exporting} onClick={exportCsv}>Выгрузить список (CSV)</button>
           <h4>Отзывы</h4>
           {e.feedback.length === 0 && <p className="muted small">Пока нет.</p>}
           {e.feedback.map((f: any, i: number) => (
