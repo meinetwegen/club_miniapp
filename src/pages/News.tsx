@@ -26,6 +26,7 @@ function NewsCard({ n }: { n: any }) {
   return (
     <article className="card news">
       <p className="meta">
+        {n.audience === "staff" && <span className="chip warn">Для менторов</span>}
         {isFresh(n.created_at) && <span className="chip cyan">Новое</span>}
         <time dateTime={n.created_at}>{fmtShort(n.created_at)}</time>
       </p>

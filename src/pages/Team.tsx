@@ -146,10 +146,10 @@ function Inventory({ boss }: { boss: boolean }) {
       <button className="btn ghost" onClick={() => setAdding(!adding)}>{adding ? "Закрыть" : "+ Добавить предмет"}</button>
       {adding && (
         <div className="card form">
-          <input placeholder="Название (например, Arduino Uno)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-          <input placeholder="Категория (платы, инструменты…)" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} />
-          <input type="number" min="0" placeholder="Количество" value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} />
-          <input placeholder="Заметка" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
+          <input placeholder="Название (например, Arduino Uno)" maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+          <input placeholder="Категория (платы, инструменты…)" maxLength={60} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} />
+          <input type="number" min="0" max="100000" placeholder="Количество" value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} />
+          <input placeholder="Заметка" maxLength={500} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
           <button className="btn" disabled={busy} onClick={add}>Сохранить</button>
         </div>
       )}
@@ -220,7 +220,7 @@ function Item({ i, boss, reload }: { i: any; boss: boolean; reload: () => void }
 
       {show && (
         <div className="form">
-          <input placeholder="Кому выдано (имя)" value={f.borrower} onChange={(e) => setF({ ...f, borrower: e.target.value })} />
+          <input placeholder="Кому выдано (имя)" maxLength={120} value={f.borrower} onChange={(e) => setF({ ...f, borrower: e.target.value })} />
           <input type="number" min="1" max={i.available} placeholder="Сколько" value={f.qty} onChange={(e) => setF({ ...f, qty: e.target.value })} />
           <label className="small muted">Вернуть до (по желанию)</label>
           <input type="date" value={f.due_at} onChange={(e) => setF({ ...f, due_at: e.target.value })} />

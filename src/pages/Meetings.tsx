@@ -150,12 +150,12 @@ function MeetingForm({ initial, onDone }: { initial?: any; onDone: () => void })
 
   return (
     <div className="card form">
-      <input aria-label="Тема" placeholder="Тема собрания" value={f.title} onChange={set("title")} />
+      <input aria-label="Тема" placeholder="Тема собрания" maxLength={120} value={f.title} onChange={set("title")} />
       <label className="small muted" htmlFor="m-start">Дата и время начала</label>
       <input id="m-start" type="datetime-local" value={f.starts_at} onChange={set("starts_at")} />
-      <input aria-label="Длительность" type="number" min="10" placeholder="Длительность, минут" value={f.duration_min} onChange={set("duration_min")} />
-      <input aria-label="Место" placeholder="Место или ссылка на звонок" value={f.location} onChange={set("location")} />
-      <textarea aria-label="Повестка" placeholder="Повестка: что будем обсуждать" rows={4} value={f.agenda} onChange={set("agenda")} />
+      <input aria-label="Длительность" type="number" min="10" max="1440" placeholder="Длительность, минут" value={f.duration_min} onChange={set("duration_min")} />
+      <input aria-label="Место" placeholder="Место или ссылка на звонок" maxLength={200} value={f.location} onChange={set("location")} />
+      <textarea aria-label="Повестка" placeholder="Повестка: что будем обсуждать" rows={4} maxLength={4000} value={f.agenda} onChange={set("agenda")} />
       {!initial && (
         <label className="check">
           <input type="checkbox" checked={f.notify} onChange={(e) => setF({ ...f, notify: e.target.checked })} />

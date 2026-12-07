@@ -162,8 +162,10 @@ function PaymentCard({ p, onChange }: { p: any; onChange: () => void }) {
 
 // ---------- рассылка ----------
 const AUDIENCE: [string, string][] = [
-  ["all", "Все участники клуба"],
-  ["mentors", "Менторы и президент"],
+  ["all", "Все пользователи"],
+  ["members", "Только участники"],
+  ["mentors", "Только менторы"],
+  ["staff", "Менторы и президент"],
   ["event", "Записавшиеся на мероприятие"],
   ["unpaid", "Не оплатившие мероприятие"],
 ];
@@ -182,7 +184,7 @@ export function BroadcastAdmin() {
   const needsEvent = audience === "event" || audience === "unpaid";
   const events: any[] = audience === "unpaid" ? data.events.filter((e: any) => e.price) : data.events;
   const ev = events.find((e) => e.id === eventId);
-  const count = audience === "all" ? data.all : audience === "mentors" ? data.mentors : audience === "event" ? ev?.registered : ev?.unpaid;
+  const count = ["all", "members", "mentors", "staff"].includes(audience) ? data[audience] : audience === "event" ? ev?.registered : ev?.unpaid;
 
   const send = () =>
     run(async () => {

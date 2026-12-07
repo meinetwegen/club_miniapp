@@ -5,13 +5,13 @@ import { api, confirmAsync, fmtDate, fmtShort, notify, toLocalInput, useApi, use
 export function NewsAdmin() {
   const { data, reload } = useApi<any[]>("news");
   const { busy, run } = useBusy();
-  const [f, setF] = useState({ title: "", body: "", notify: false });
+  const [f, setF] = useState({ title: "", body: "", notify: false, audience: "all" });
 
   const create = () =>
     run(async () => {
       const r = await api<{ sent: number }>("news-create", f);
       if (f.notify) notify(`Новость опубликована. Рассылка: доставлено ${r.sent}.`);
-      setF({ title: "", body: "", notify: false });
+      setF({ title: "", body: "", notify: false, audience: "all" });
       reload();
     });
 
@@ -26,11 +26,16 @@ export function NewsAdmin() {
     <>
       <div className="card form">
         <h3>Новая новость</h3>
-        <input placeholder="Заголовок" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
-        <textarea placeholder="Текст" rows={5} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} />
+        <input placeholder="Заголовок" maxLength={150} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
+        <textarea placeholder="Текст" rows={5} maxLength={5000} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} />
+        <label className="small muted" htmlFor="news-aud">Кто увидит новость</label>
+        <select id="news-aud" value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>
+          <option value="all">Все участники клуба</option>
+          <option value="staff">Только менторы и президент</option>
+        </select>
         <label className="check">
           <input type="checkbox" checked={f.notify} onChange={(e) => setF({ ...f, notify: e.target.checked })} />
-          <span>Разослать всем участникам в Telegram</span>
+          <span>{f.audience === "staff" ? "Сообщить менторам в Telegram" : "Разослать всем участникам в Telegram"}</span>
         </label>
         <button className="btn" disabled={busy} onClick={create}>Опубликовать</button>
       </div>
@@ -38,7 +43,7 @@ export function NewsAdmin() {
         <div className="card row" key={n.id}>
           <div>
             <h3>{n.title}</h3>
-            <p className="small muted">{fmtShort(n.created_at)}</p>
+            <p className="small muted">{n.audience === "staff" && <span className="chip warn">Для менторов</span>} {fmtShort(n.created_at)}</p>
           </div>
           <button className="link danger" disabled={busy} onClick={() => del(n)}>Удалить</button>
         </div>
@@ -124,14 +129,14 @@ function EventForm({ mentors, initial, onDone }: { mentors: any[]; initial?: any
 
   return (
     <div className="card form">
-      <input placeholder="Название" value={f.title} onChange={set("title")} />
-      <textarea placeholder="Описание" rows={4} value={f.description} onChange={set("description")} />
+      <input placeholder="Название" maxLength={120} value={f.title} onChange={set("title")} />
+      <textarea placeholder="Описание" rows={4} maxLength={4000} value={f.description} onChange={set("description")} />
       <label className="small muted">Дата и время начала</label>
       <input type="datetime-local" value={f.starts_at} onChange={set("starts_at")} />
-      <input type="number" min="15" placeholder="Длительность, минут" value={f.duration_min} onChange={set("duration_min")} />
-      <input placeholder="Место" value={f.location} onChange={set("location")} />
-      <input type="number" min="1" placeholder="Лимит мест (пусто — без лимита)" value={f.capacity} onChange={set("capacity")} />
-      <input type="number" min="0" placeholder="Цена, ₸ (пусто — бесплатно)" value={f.price} onChange={set("price")} />
+      <input type="number" min="15" max="1440" placeholder="Длительность, минут" value={f.duration_min} onChange={set("duration_min")} />
+      <input placeholder="Место" maxLength={200} value={f.location} onChange={set("location")} />
+      <input type="number" min="1" max="10000" placeholder="Лимит мест (пусто — без лимита)" value={f.capacity} onChange={set("capacity")} />
+      <input type="number" min="0" max="10000000" placeholder="Цена, ₸ (пусто — бесплатно)" value={f.price} onChange={set("price")} />
       {Number(f.price) > 0 && (
         <textarea
           placeholder="Как оплатить: номер Kaspi, ФИО получателя, комментарий к переводу"
@@ -177,7 +182,7 @@ export function PeopleAdmin() {
         await api("export-members");
         notify("Файл отправлен вам в чат с ботом.");
       })}>Выгрузить участников (CSV)</button>
-      <input className="search" placeholder="Поиск по имени или @нику" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="search" maxLength={64} placeholder="Поиск по имени или @нику" value={q} onChange={(e) => setQ(e.target.value)} />
       <p className="small muted">Всего участников: {data.length}. Человек появляется в списке после первого входа в приложение.</p>
       {list.map((u) => (
         <div className="card row" key={u.id}>
@@ -225,12 +230,12 @@ export function MaterialsAdmin() {
       <div className="card form">
         <h3>Добавить материал</h3>
         <p className="small muted">Файл загрузите на Google Drive / YouTube / Яндекс.Диск и вставьте ссылку.</p>
-        <input placeholder="Название" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
+        <input placeholder="Название" maxLength={150} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
         <select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>
           {Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <input placeholder="Ссылка (https://…)" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} />
-        <input placeholder="Короткое описание (по желанию)" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
+        <input type="url" inputMode="url" placeholder="Ссылка (https://…)" maxLength={1000} value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} />
+        <input placeholder="Короткое описание (по желанию)" maxLength={500} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
         <button className="btn" disabled={busy} onClick={add}>Добавить</button>
       </div>
       {data?.map((m) => (

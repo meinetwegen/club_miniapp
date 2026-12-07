@@ -22,7 +22,7 @@ export async function api<T = any>(path: string, body?: object): Promise<T> {
     throw new ApiError(0, "Нет связи с сервером. Проверьте интернет.");
   }
   const data = await r.json().catch(() => null);
-  if (!r.ok) throw new ApiError(r.status, data?.error ?? "Ошибка запроса");
+  if (!r.ok) throw new ApiError(r.status, (data?.error ?? "Ошибка запроса") + (data?.detail ? ` (${data.detail})` : ""));
   if (data === null) throw new ApiError(r.status, "Сервер ответил не так, как ожидалось. Проверьте VITE_API_URL.");
   return data as T;
 }
@@ -89,7 +89,11 @@ export const haptic = (kind: "success" | "error" | "light" = "light") => {
   }
 };
 
-export const openLink = (url: string) => (tg?.openLink ? tg.openLink(url) : window.open(url, "_blank"));
+/** Открываем только обычные веб-ссылки: javascript:, data: и подобное блокируем. */
+export const openLink = (url: string) => {
+  if (!/^https?:\/\//i.test(url)) return notify("Ссылка выглядит небезопасной, мы её не открываем.");
+  return tg?.openLink ? tg.openLink(url) : window.open(url, "_blank", "noopener,noreferrer");
+};
 
 // ---------- даты ----------
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

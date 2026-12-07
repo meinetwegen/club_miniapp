@@ -1,6 +1,6 @@
 /* =====================================================================
-   AITU Electronics â€” Ð¾Ñ„Ð¾Ñ€Ð¼Ð»ÐµÐ½Ð¸Ðµ Mini App
-   Ð¯Ð·Ñ‹Ðº: ÐºÐ¾Ð½Ñ‚ÑƒÑ€Ð½Ñ‹Ðµ Ð»Ð¸Ð½Ð¸Ð¸ Ð¸Ð· Ð»Ð¾Ð³Ð¾Ñ‚Ð¸Ð¿Ð°, Ñ‚Ñ‘Ð¼Ð½Ð¾-ÑÐ¸Ð½Ð¸Ð¹ + Ð³Ð¾Ð»ÑƒÐ±Ð¾Ð¹, Â«Ð´Ð¾Ñ€Ð¾Ð¶ÐºÐ° Ð¿Ð»Ð°Ñ‚Ñ‹Â».
+   AITU Electronics — оформление Mini App
+   Язык: контурные линии из логотипа, тёмно-синий + голубой, «дорожка платы».
    ===================================================================== */
 
 :root {
@@ -75,7 +75,7 @@ p { margin: 0; text-wrap: pretty; }
 
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; border-radius: 10px; }
 
-/* ---------- ÐºÐ°Ñ€ÐºÐ°Ñ ---------- */
+/* ---------- каркас ---------- */
 .page {
   padding: 8px 16px calc(92px + env(safe-area-inset-bottom));
   max-width: 640px;
@@ -108,7 +108,7 @@ p { margin: 0; text-wrap: pretty; }
 .chip.ok { background: var(--ok-wash); color: var(--ok); }
 .chip.role { box-shadow: inset 0 0 0 1.5px var(--ring); background: transparent; }
 
-/* ---------- Ð½Ð¸Ð¶Ð½ÑÑ Ð¿Ð°Ð½ÐµÐ»ÑŒ ---------- */
+/* ---------- нижняя панель ---------- */
 .tabbar {
   position: fixed; inset: auto 0 0 0; z-index: 10;
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
@@ -131,7 +131,7 @@ p { margin: 0; text-wrap: pretty; }
 .tabbar .cat { filter: grayscale(1) opacity(0.6); transition: filter 0.15s; }
 .tabbar button[aria-current="page"] .cat { filter: none; }
 
-/* ---------- ÐºÐ°Ñ€Ñ‚Ð¾Ñ‡ÐºÐ¸ ---------- */
+/* ---------- карточки ---------- */
 .card {
   display: block; width: 100%; margin: 0 0 12px; padding: 16px; border: 0; border-radius: 20px;
   background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: left;
@@ -144,7 +144,7 @@ button.card:active { transform: scale(0.985); }
 .news h3 { margin: 6px 0 8px; font-size: 18px; }
 .news .meta { display: flex; align-items: center; gap: 8px; margin: 0; font-variant-numeric: tabular-nums; }
 
-/* ---------- ÐºÐ½Ð¾Ð¿ÐºÐ¸ ---------- */
+/* ---------- кнопки ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px;
@@ -187,7 +187,7 @@ button.card:active { transform: scale(0.985); }
 .status.ok { background: var(--ok-wash); color: var(--ok); }
 .status.warn { background: var(--warn-wash); color: var(--warn); }
 
-/* ---------- Ð¿ÐµÑ€ÐµÐºÐ»ÑŽÑ‡Ð°Ñ‚ÐµÐ»ÑŒ Ð¿ÐµÑ€Ð¸Ð¾Ð´Ð° ---------- */
+/* ---------- переключатель периода ---------- */
 .seg {
   display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 20px;
   border-radius: 16px; background: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -199,7 +199,7 @@ button.card:active { transform: scale(0.985); }
 }
 .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 
-/* ---------- Ð¼ÐµÑ€Ð¾Ð¿Ñ€Ð¸ÑÑ‚Ð¸Ñ: Ð´Ð¾Ñ€Ð¾Ð¶ÐºÐ° Ð¿Ð»Ð°Ñ‚Ñ‹ ---------- */
+/* ---------- мероприятия: дорожка платы ---------- */
 .trace { list-style: none; margin: 0; padding: 0; }
 .stop { position: relative; padding: 0 0 12px 34px; }
 .stop::before {
@@ -246,7 +246,7 @@ button.card:active { transform: scale(0.985); }
 .stars button.on { color: #f5b301; }
 .stars button.on svg { fill: currentColor; }
 
-/* ---------- Ð±Ð¸Ð±Ð»Ð¸Ð¾Ñ‚ÐµÐºÐ° ---------- */
+/* ---------- библиотека ---------- */
 .link-row .ico {
   flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
   background: var(--cyan-wash); color: var(--cyan-deep);
@@ -254,7 +254,7 @@ button.card:active { transform: scale(0.985); }
 .link-row h3 { font-size: 16px; }
 .chev { flex: none; color: var(--ink-2); }
 
-/* ---------- Ð¿Ñ€Ð¾Ñ„Ð¸Ð»ÑŒ ---------- */
+/* ---------- профиль ---------- */
 .hero { display: flex; align-items: center; gap: 16px; margin: 6px 0 18px; }
 .hero h1 { margin: 0 0 2px; }
 .avatar {
@@ -282,7 +282,7 @@ button.card:active { transform: scale(0.985); }
 .ach.locked .medal { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink-2); }
 .ach.locked h3 { color: var(--ink-2); }
 
-/* ---------- Ð¿ÑƒÑÑ‚Ñ‹Ðµ ÑÐºÑ€Ð°Ð½Ñ‹, Ð·Ð°Ð³Ñ€ÑƒÐ·ÐºÐ°, Ð¾ÑˆÐ¸Ð±ÐºÐ¸ ---------- */
+/* ---------- пустые экраны, загрузка, ошибки ---------- */
 .state { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 44px 12px; text-align: center; }
 .state h2 { margin: 4px 0 0; font-size: 20px; }
 .state p { max-width: 30ch; color: var(--ink-2); }
@@ -295,7 +295,7 @@ button.card:active { transform: scale(0.985); }
 .bob { animation: bob 1.6s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-7px); } }
 
-/* ---------- Ñ„Ð¾Ñ€Ð¼Ñ‹ Ð¸ ÐºÐ°Ð±Ð¸Ð½ÐµÑ‚ ÐºÐ¾Ð¼Ð°Ð½Ð´Ñ‹ ---------- */
+/* ---------- формы и кабинет команды ---------- */
 .form { display: flex; flex-direction: column; gap: 10px; }
 input, textarea, select {
   width: 100%; min-height: 48px; padding: 12px 14px; border: 0; border-radius: 14px;
@@ -326,13 +326,13 @@ textarea { resize: vertical; }
 }
 .late { color: var(--danger); font-weight: 650; }
 
-/* ---------- Ð¾Ñ‚ÐºÐ»Ð¸Ðº Ð½Ð° Ð½Ð°Ð¶Ð°Ñ‚Ð¸Ðµ Ð¸ ÑƒÐ¼ÐµÐ½ÑŒÑˆÐµÐ½Ð½Ð°Ñ Ð°Ð½Ð¸Ð¼Ð°Ñ†Ð¸Ñ ---------- */
+/* ---------- отклик на нажатие и уменьшенная анимация ---------- */
 @media (prefers-reduced-motion: reduce) {
   .page, .bob { animation: none; }
   * { transition-duration: 0.01ms !important; }
 }
 
-/* ---------- Ð¾Ð¿Ð»Ð°Ñ‚Ð°, Ð·Ð°ÑÐ²ÐºÐ¸, Ñ€Ð°ÑÑÑ‹Ð»ÐºÐ° ---------- */
+/* ---------- оплата, заявки, рассылка ---------- */
 .status.bad { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
 .chip.warn { background: var(--warn-wash); color: var(--warn); }
 .chip.bad { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
