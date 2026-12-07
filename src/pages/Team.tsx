@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { api, confirmAsync, fmtDate, notify, PAY_STATUS, plural, useApi, useBusy } from "../api";
 import { EventsAdmin, MaterialsAdmin, NewsAdmin, PeopleAdmin } from "./Admin";
+import Components from "./Components";
 import Meetings from "./Meetings";
 import { BroadcastAdmin, PaymentsAdmin, RequestsAdmin } from "./BossPanels";
 
-type Sub = "events" | "meetings" | "stock" | "requests" | "payments" | "broadcast" | "news" | "manage" | "people" | "materials";
+type Sub = "events" | "meetings" | "stock" | "parts" | "requests" | "payments" | "broadcast" | "news" | "manage" | "people" | "materials";
 
 export default function Team({ role }: { role: "mentor" | "president" }) {
   const boss = role === "president";
@@ -19,7 +20,7 @@ export default function Team({ role }: { role: "mentor" | "president" }) {
         ["requests", "Заявки"], ["payments", "Оплаты"], ["stock", "Склад"],
         ["broadcast", "Рассылка"], ["news", "Новости"], ["people", "Люди"], ["materials", "Материалы"],
       ]
-    : [["events", "Мои события"], ["meetings", "Собрания"], ["stock", "Склад"]];
+    : [["events", "Мои события"], ["meetings", "Собрания"], ["stock", "Склад"], ["parts", "Компоненты"]];
   const badge = (id: Sub) => (id === "requests" ? counts.requests : id === "payments" ? counts.payments : 0);
 
   return (
@@ -37,6 +38,7 @@ export default function Team({ role }: { role: "mentor" | "president" }) {
       {sub === "requests" && boss && <RequestsAdmin onChange={loadCounts} />}
       {sub === "payments" && boss && <PaymentsAdmin onChange={loadCounts} />}
       {sub === "stock" && <Inventory boss={boss} />}
+      {sub === "parts" && !boss && <Components />}
       {sub === "broadcast" && boss && <BroadcastAdmin />}
       {sub === "manage" && boss && <EventsAdmin />}
       {sub === "news" && boss && <NewsAdmin />}

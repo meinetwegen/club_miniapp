@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { openLink, useApi } from "../api";
-import Components from "./Components";
 import { Empty, ErrorBox, Icon, Loading, type IconName } from "../ui";
 
 const KINDS: [string, string, IconName][] = [
@@ -11,26 +9,13 @@ const KINDS: [string, string, IconName][] = [
 ];
 
 export default function Library() {
-  const [view, setView] = useState<"docs" | "parts">("docs");
-  return (
-    <>
-      <h1>Библиотека</h1>
-      <div className="seg" role="group" aria-label="Раздел">
-        <button aria-pressed={view === "docs"} onClick={() => setView("docs")}>Материалы</button>
-        <button aria-pressed={view === "parts"} onClick={() => setView("parts")}>Компоненты</button>
-      </div>
-      {view === "docs" ? <Materials /> : <Components />}
-    </>
-  );
-}
-
-function Materials() {
   const { data, error, reload } = useApi<any[]>("materials");
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return <Loading />;
 
   return (
     <>
+      <h1>Библиотека</h1>
       {data.length === 0 && (
         <Empty title="Материалы скоро появятся" text="Схемы, даташиты и записи занятий будут собраны здесь." />
       )}

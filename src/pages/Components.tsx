@@ -24,7 +24,7 @@ export default function Components() {
 
   return (
     <>
-      <p className="small muted note">Выберите, что нужно. Заявку рассмотрит президент клуба, ответ придёт в Telegram.</p>
+      <p className="small muted note">Выберите, что нужно клубу или занятию. Заявку рассмотрит президент, ответ придёт в Telegram.</p>
 
       {(mine.data?.length ?? 0) > 0 && <MyRequests list={mine.data!} onChange={refresh} />}
 
@@ -32,7 +32,7 @@ export default function Components() {
       {items.data.length > 6 && (
         <input className="search" placeholder="Поиск по названию или категории" value={q} onChange={(e) => setQ(e.target.value)} />
       )}
-      {items.data.length === 0 && <Empty title="Каталог пока пуст" text="Менторы скоро добавят компоненты и инструменты." />}
+      {items.data.length === 0 && <Empty title="Каталог пока пуст" text="Добавьте предметы на вкладке «Склад»." />}
       {items.data.length > 0 && list.length === 0 && <p className="muted">Ничего не нашлось.</p>}
 
       {list.map((i) => (
@@ -103,7 +103,7 @@ function MyRequests({ list, onChange }: { list: any[]; onChange: () => void }) {
               <span className={`chip ${tone}`}>{label}</span>
             </div>
             <p className="small muted">{fmtShort(r.created_at)}{r.due_at ? ` · вернуть до ${fmtShort(r.due_at)}` : ""}</p>
-            {r.status === "approved" && <p className="small">Заберите у ментора или президента клуба.</p>}
+            {r.status === "approved" && <p className="small">Получите у президента клуба.</p>}
             {r.status === "rejected" && r.reject_reason && <p className="small">Причина: {r.reject_reason}</p>}
             {r.status === "pending" && (
               <button className="btn quiet" disabled={busy} onClick={() => cancel(r)}>Отменить заявку</button>
