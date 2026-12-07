@@ -13,21 +13,19 @@ export default function Team({ role }: { role: "mentor" | "president" }) {
   const loadCounts = () => { if (boss) api("pending-counts").then(setCounts).catch(() => {}); };
   useEffect(loadCounts, [boss, sub]);
 
-  const subs: [Sub, string][] = [
-    ["events", boss ? "Все события" : "Мои события"],
-    ["meetings", "Собрания"],
-    ...(boss ? ([["requests", "Заявки"], ["payments", "Оплаты"]] as [Sub, string][]) : []),
-    ["stock", "Склад"],
-    ...(boss
-      ? ([["broadcast", "Рассылка"], ["manage", "Создать/править"], ["news", "Новости"], ["people", "Люди"], ["materials", "Материалы"]] as [Sub, string][])
-      : []),
-  ];
+  const subs: [Sub, string][] = boss
+    ? [
+        ["events", "Все события"], ["manage", "Создать событие"], ["meetings", "Собрания"],
+        ["requests", "Заявки"], ["payments", "Оплаты"], ["stock", "Склад"],
+        ["broadcast", "Рассылка"], ["news", "Новости"], ["people", "Люди"], ["materials", "Материалы"],
+      ]
+    : [["events", "Мои события"], ["meetings", "Собрания"], ["stock", "Склад"]];
   const badge = (id: Sub) => (id === "requests" ? counts.requests : id === "payments" ? counts.payments : 0);
 
   return (
     <>
       <h1>{boss ? "Управление клубом" : "Кабинет ментора"}</h1>
-      <div className="chips">
+      <div className="chips wrap">
         {subs.map(([id, label]) => (
           <button key={id} className={sub === id ? "on" : ""} onClick={() => setSub(id)}>
             {label}{badge(id) > 0 && <span className="pill" aria-label={`, новых: ${badge(id)}`}>{badge(id)}</span>}
